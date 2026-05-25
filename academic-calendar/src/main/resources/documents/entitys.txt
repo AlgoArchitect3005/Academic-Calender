@@ -1,0 +1,27 @@
+users
+├── id, name, email, password, role (ADMIN/STUDENT)
+
+departments
+├── id, name, code (e.g. CSE, MECH) , created_at
+
+academic_calendar
+├── id, title, academic_year, semester (EVEN/ODD)
+├── start_date, end_date
+
+calendar_event
+├── id, calendar_id FK
+├── title, description, event_type (ENUM)
+├── start_date, end_date, start_time, end_time
+├── is_all_day, location, organizer
+├── department_id FK → NULL = All Departments
+├── semester (EVEN/ODD), visibility
+├── status (DRAFT/PUBLISHED)
+├── reminder, repeat_type
+├── tags, attachment_url
+├── send_notification (boolean)
+├── created_at, updated_at
+
+activity_log
+├── id, message, performed_by
+├── event_id FK (nullable)
+├── timestamp
