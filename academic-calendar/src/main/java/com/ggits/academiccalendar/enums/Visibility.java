@@ -1,4 +1,4 @@
-package com.ggits.academiccalendar.model;
+package com.ggits.academiccalendar.enums;
 
 public enum Visibility {
 

@@ -2,6 +2,9 @@ package com.ggits.academiccalendar.model;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDateTime;
+
+import com.ggits.academiccalendar.enums.Semester;
+
 import java.time.LocalDate;
 
 @Data

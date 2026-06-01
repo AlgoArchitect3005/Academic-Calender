@@ -1,4 +1,6 @@
 package com.ggits.academiccalendar.model;
+import com.ggits.academiccalendar.enums.Role;
+
 import jakarta.persistence.*;
 import lombok.*;
 
