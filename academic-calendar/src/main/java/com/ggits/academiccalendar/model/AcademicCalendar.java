@@ -19,11 +19,12 @@ public class AcademicCalendar {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
-    private String title;
-
+    //Academic year field
     @Column(nullable = false)
     private String academicYear;
+
+    @Column(nullable = false)
+    private String title;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)

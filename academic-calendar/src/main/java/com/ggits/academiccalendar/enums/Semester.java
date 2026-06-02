@@ -2,6 +2,12 @@ package com.ggits.academiccalendar.enums;
 
 public enum Semester {
 
-    ODD,
-    EVEN
+    FIRST,
+    SECOND,
+    THIRD,
+    FOURTH,
+    FIFTH,
+    SIXTH,
+    SEVENTH,
+    EIGHTH
 }
