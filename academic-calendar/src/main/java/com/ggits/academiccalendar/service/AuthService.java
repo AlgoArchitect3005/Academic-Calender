@@ -1,14 +1,15 @@
 package com.ggits.academiccalendar.service;
 
-import com.ggits.academiccalendar.dto.LoginRequest;
-import com.ggits.academiccalendar.dto.LoginResponse;
 import com.ggits.academiccalendar.model.User;
 import com.ggits.academiccalendar.repository.UserRepository;
 import com.ggits.academiccalendar.security.JwtUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import com.ggits.academiccalendar.dto.RegisterRequest;
+
+import com.ggits.academiccalendar.dto.request.LoginRequest;
+import com.ggits.academiccalendar.dto.request.RegisterRequest;
+import com.ggits.academiccalendar.dto.response.LoginResponse;
 import com.ggits.academiccalendar.enums.Role;
 
 @Service

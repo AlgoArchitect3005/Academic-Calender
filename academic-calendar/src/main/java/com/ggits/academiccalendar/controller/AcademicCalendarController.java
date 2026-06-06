@@ -21,7 +21,7 @@ public class AcademicCalendarController {
     // ─── CREATE ───────────────────────────────────────────────
     // POST /api/academic-calendars
     @PostMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    // @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<AcademicCalendarResponse> create(
             @RequestBody AcademicCalendarRequest request) {
         return ResponseEntity
@@ -32,7 +32,7 @@ public class AcademicCalendarController {
     // ─── GET ALL ──────────────────────────────────────────────
     // GET /api/academic-calendars
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'STUDENT')")
+    // @PreAuthorize("hasAnyRole('ADMIN', 'STUDENT')")
     public ResponseEntity<List<AcademicCalendarResponse>> getAll() {
         return ResponseEntity.ok(service.getAll());
     }
@@ -40,7 +40,7 @@ public class AcademicCalendarController {
     // ─── GET ACTIVE ───────────────────────────────────────────
     // GET /api/academic-calendars/active
     @GetMapping("/active")
-    @PreAuthorize("hasAnyRole('ADMIN', 'STUDENT')")
+    // @PreAuthorize("hasAnyRole('ADMIN', 'STUDENT')")
     public ResponseEntity<AcademicCalendarResponse> getActive() {
         return ResponseEntity.ok(service.getActive());
     }
@@ -48,7 +48,7 @@ public class AcademicCalendarController {
     // ─── GET BY ID ────────────────────────────────────────────
     // GET /api/academic-calendars/{id}
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'STUDENT')")
+    // @PreAuthorize("hasAnyRole('ADMIN', 'STUDENT')")
     public ResponseEntity<AcademicCalendarResponse> getById(
             @PathVariable Long id) {
         return ResponseEntity.ok(service.getById(id));
@@ -57,7 +57,7 @@ public class AcademicCalendarController {
     // ─── UPDATE ───────────────────────────────────────────────
     // PUT /api/academic-calendars/{id}
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    // @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<AcademicCalendarResponse> update(
             @PathVariable Long id,
             @RequestBody AcademicCalendarRequest request) {
@@ -67,7 +67,7 @@ public class AcademicCalendarController {
     // ─── DELETE ───────────────────────────────────────────────
     // DELETE /api/academic-calendars/{id}
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    // @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         service.delete(id);
         return ResponseEntity.noContent().build();

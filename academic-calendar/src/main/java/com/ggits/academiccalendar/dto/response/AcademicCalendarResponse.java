@@ -5,16 +5,19 @@ import lombok.Data;
 import lombok.Builder;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
-@Data
-@Builder
+@Data @Builder
 public class AcademicCalendarResponse {
-
-      private Long id;
-      private String academicYear;
-      private String title;
-      private Semester semester;
-      private LocalDate startDate;
-      private LocalDate endDate;
-      private LocalDateTime createdAt;
+    private Long id;
+    private String title;
+    private String academicYear;
+    private String course;
+    private String session;
+    private Long departmentId;          // NEW
+    private String departmentName;      // NEW — frontend ke liye
+    private List<Semester> semesters;   // NEW
+    private LocalDate startDate;
+    private LocalDate endDate;
+    private LocalDateTime createdAt;
 }

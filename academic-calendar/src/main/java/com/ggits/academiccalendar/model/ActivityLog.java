@@ -1,26 +1,24 @@
 package com.ggits.academiccalendar.model;
+
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDateTime;
 
+@Data @NoArgsConstructor @AllArgsConstructor @Builder
 @Entity
-@Table(name = "activity_logs")
-@NoArgsConstructor
-@AllArgsConstructor
-@Data
+@Table(name = "activity_log")
 public class ActivityLog {
-    
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
     private String message;
-
-    @Column(nullable = false)
     private String performedBy;
-    private LocalDateTime timestamp;
+    private String actionType;    // CREATED, UPDATED, PUBLISHED, DELETED
     private Long eventId;
+
+    private LocalDateTime timestamp;
 
     @PrePersist
     protected void onCreate() {

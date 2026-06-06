@@ -5,6 +5,7 @@ import com.ggits.academiccalendar.dto.response.AcademicCalendarResponse;
 import com.ggits.academiccalendar.exception.ResourceNotFoundException;
 import com.ggits.academiccalendar.model.AcademicCalendar;
 import com.ggits.academiccalendar.repository.AcademicCalendarRepository;
+import com.ggits.academiccalendar.repository.DepartmentRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
@@ -19,19 +20,29 @@ import java.util.stream.Collectors;
 public class AcademicCalendarService {
 
     private final AcademicCalendarRepository repository;
+    private final DepartmentRepository departmentRepository;
 
     // ─── CREATE ───────────────────────────────────────────────
     public  AcademicCalendarResponse create( AcademicCalendarRequest request) {
         validateDates(request.getStartDate(), request.getEndDate());
         checkOverlap(request.getStartDate(), request.getEndDate(), null);
 
-        AcademicCalendar calendar = AcademicCalendar.builder()
-                .title(request.getTitle())
-                .academicYear(request.getAcademicYear())
-                .semester(request.getSemester())
-                .startDate(request.getStartDate())
-                .endDate(request.getEndDate())
-                .build();
+       AcademicCalendar calendar = AcademicCalendar.builder()
+        .title(request.getTitle())
+        .academicYear(request.getAcademicYear())
+        .course(request.getCourse())
+        .session(request.getSession())
+        .department(
+            request.getDepartmentId() != null
+                ? departmentRepository.findById(request.getDepartmentId())
+                    .orElseThrow(() -> new ResourceNotFoundException(
+                        "Department not found: " + request.getDepartmentId()))
+                : null
+        )
+        .semesters(request.getSemesters())
+        .startDate(request.getStartDate())
+        .endDate(request.getEndDate())
+        .build();
 
         return toResponse(Objects.requireNonNull(repository.save(calendar)));
     }
@@ -69,7 +80,7 @@ public class AcademicCalendarService {
 
         existing.setTitle(request.getTitle());
         existing.setAcademicYear(request.getAcademicYear());
-        existing.setSemester(request.getSemester());
+        existing.setSemesters(request.getSemesters());
         existing.setStartDate(request.getStartDate());
         existing.setEndDate(request.getEndDate());
 
@@ -111,15 +122,21 @@ public class AcademicCalendarService {
         }
     }
 
-    private AcademicCalendarResponse toResponse(AcademicCalendar cal) {
-        return AcademicCalendarResponse.builder()
-                .id(cal.getId())
-                .title(cal.getTitle())
-                .academicYear(cal.getAcademicYear())
-                .semester(cal.getSemester())
-                .startDate(cal.getStartDate())
-                .endDate(cal.getEndDate())
-                .createdAt(cal.getCreatedAt())
-                .build();
-    }
+   private AcademicCalendarResponse toResponse(AcademicCalendar cal) {
+    return AcademicCalendarResponse.builder()
+            .id(cal.getId())
+            .title(cal.getTitle())
+            .academicYear(cal.getAcademicYear())
+            .course(cal.getCourse())
+            .session(cal.getSession())
+            .departmentId(cal.getDepartment() != null ? cal.getDepartment().getId() : null)
+            .departmentName(cal.getDepartment() != null ? cal.getDepartment().getName() : "All Departments")
+            .semesters(cal.getSemesters())
+            .startDate(cal.getStartDate())
+            .endDate(cal.getEndDate())
+            .createdAt(cal.getCreatedAt())
+            .build();
+}
+
+    
 }

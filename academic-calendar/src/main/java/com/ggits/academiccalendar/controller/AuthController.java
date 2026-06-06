@@ -1,6 +1,9 @@
 package com.ggits.academiccalendar.controller;
 
 import com.ggits.academiccalendar.dto.*;
+import com.ggits.academiccalendar.dto.request.LoginRequest;
+import com.ggits.academiccalendar.dto.request.RegisterRequest;
+import com.ggits.academiccalendar.dto.response.LoginResponse;
 import com.ggits.academiccalendar.service.AuthService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;

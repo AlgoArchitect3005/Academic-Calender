@@ -1,4 +1,4 @@
-package com.ggits.academiccalendar.dto;
+package com.ggits.academiccalendar.dto.response;
 import lombok.*;
 import com.ggits.academiccalendar.enums.Role;
 @Data

@@ -1,33 +1,30 @@
 package com.ggits.academiccalendar.model;
+
+import com.ggits.academiccalendar.enums.*;
 import jakarta.persistence.*;
 import lombok.*;
-import java.time.LocalDateTime;
+import java.time.*;
+import java.util.List;
 
-import com.ggits.academiccalendar.enums.EventType;
-import com.ggits.academiccalendar.enums.Semester;
-import com.ggits.academiccalendar.enums.Status;
-import com.ggits.academiccalendar.enums.Visibility;
-
-import java.time.LocalDate;
-
-@Entity
-@Table(name = "calendar_events")
+@Data
 @NoArgsConstructor
 @AllArgsConstructor
-@Data
+@Builder
+@Entity
+@Table(name = "calendar_events")
 public class CalendarEvent {
-    
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne
-    @JoinColumn(name = "calendar_id")
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "calendar_id", nullable = false)
     private AcademicCalendar calendar;
 
     @Column(nullable = false)
     private String title;
-    
+
     private String description;
 
     @Enumerated(EnumType.STRING)
@@ -40,26 +37,28 @@ public class CalendarEvent {
     @Column(nullable = false)
     private LocalDate endDate;
 
-    @Column(nullable = false)
-    private LocalDate startTime;
+    private LocalTime startTime;  // ← LocalTime (fix)
+    private LocalTime endTime;    // ← LocalTime (fix)
 
-    @Column(nullable = false)
-    private LocalDate endTime;
-
-    @Column(nullable = false)
-    private boolean isAllDay;
+    @Column(name = "is_all_day", nullable = false)
+    private boolean allDay;
 
     private String location;
-
     private String organizer;
 
-    @ManyToOne
-    @JoinColumn(name = "department_id")
-    private Department department;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "department_id", nullable = true)
+    private Department department;  // NULL = All Departments
 
-    @Enumerated(EnumType.STRING)   
-    @Column(nullable = false)
-    private Semester semester;
+    // ── Multiple Semesters ──────────────────────────
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(
+        name = "event_semesters",
+        joinColumns = @JoinColumn(name = "event_id")
+    )
+    @Enumerated(EnumType.STRING)
+    @Column(name = "semester")
+    private List<Semester> semesters;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)

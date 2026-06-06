@@ -1,4 +1,4 @@
-package com.ggits.academiccalendar.dto;
+package com.ggits.academiccalendar.dto.request;
 import lombok.Data;
 
 @Data
