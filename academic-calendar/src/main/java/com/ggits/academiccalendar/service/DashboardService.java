@@ -3,11 +3,13 @@ package com.ggits.academiccalendar.service;
 import com.ggits.academiccalendar.dto.response.DashboardStatsResponse;
 import com.ggits.academiccalendar.dto.response.DashboardStatsResponse.*;
 import com.ggits.academiccalendar.enums.EventType;
+import com.ggits.academiccalendar.model.AcademicCalendar;
 import com.ggits.academiccalendar.model.CalendarEvent;
 import com.ggits.academiccalendar.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -25,17 +27,15 @@ public class DashboardService {
     private final AcademicCalendarRepository academicCalendarRepository;
 
     private static final Map<String, String> EVENT_COLORS = Map.of(
-        "EXAM",     "#ef4444",
-        "WORKSHOP", "#3b82f6",
-        "DEADLINE", "#f59e0b",
-        "EVENT",    "#8b5cf6",
-        "HOLIDAY",  "#10b981",
-        "SEMINAR",  "#06b6d4",
-        "OTHER",    "#6b7280"
-    );
+            "EXAM", "#ef4444",
+            "WORKSHOP", "#3b82f6",
+            "DEADLINE", "#f59e0b",
+            "EVENT", "#8b5cf6",
+            "HOLIDAY", "#10b981",
+            "SEMINAR", "#06b6d4",
+            "OTHER", "#6b7280");
 
-    private static final DateTimeFormatter DISPLAY_FORMAT =
-        DateTimeFormatter.ofPattern("dd MMM yyyy");
+    private static final DateTimeFormatter DISPLAY_FORMAT = DateTimeFormatter.ofPattern("dd MMM yyyy");
 
     public DashboardStatsResponse getStats() {
         LocalDate today = LocalDate.now();
@@ -45,114 +45,153 @@ public class DashboardService {
         long totalEvents = allEvents.size();
 
         long upcomingEvents = allEvents.stream()
-            .filter(e -> e.getStartDate().isAfter(today))
-            .count();
+                .filter(e -> e.getStartDate().isAfter(today))
+                .count();
 
         long examsScheduled = allEvents.stream()
-            .filter(e -> e.getEventType() == EventType.EXAM)
-            .count();
+                .filter(e -> e.getEventType() == EventType.EXAM)
+                .count();
 
         long totalHolidays = allEvents.stream()
-            .filter(e -> e.getEventType() == EventType.HOLIDAY)
-            .count();
+                .filter(e -> e.getEventType() == EventType.HOLIDAY)
+                .count();
 
         long totalDepartments = departmentRepository.count();
 
         long totalWorkingDays = calculateWorkingDays(allEvents, today);
 
+        long totalTeachingDays = calculateTeachingDays(allEvents, today);
         // ── Donut Chart ──────────────────────────────────
         Map<String, Long> eventTypeDistribution = allEvents.stream()
-            .collect(Collectors.groupingBy(
-                e -> e.getEventType().name(),
-                Collectors.counting()
-            ));
+                .collect(Collectors.groupingBy(
+                        e -> e.getEventType().name(),
+                        Collectors.counting()));
 
         // ── Upcoming Events Table (next 10) ──────────────
         List<UpcomingEventDto> upcomingEventsList = allEvents.stream()
-            .filter(e -> !e.getStartDate().isBefore(today))
-            .sorted(Comparator.comparing(CalendarEvent::getStartDate))
-            .limit(10)
-            .map(this::toUpcomingDto)
-            .collect(Collectors.toList());
+                .filter(e -> !e.getStartDate().isBefore(today))
+                .sorted(Comparator.comparing(CalendarEvent::getStartDate))
+                .limit(10)
+                .map(this::toUpcomingDto)
+                .collect(Collectors.toList());
 
         // ── Recent Activities (last 5) ────────────────────
         List<RecentActivityDto> recentActivities = activityLogRepository
-            .findTop5ByOrderByTimestampDesc()
-            .stream()
-            .map(log -> RecentActivityDto.builder()
-                .title(log.getMessage())
-                .performedBy(log.getPerformedBy())
-                .time(timeAgo(log.getTimestamp()))
-                .actionType(log.getActionType())
-                .build())
-            .collect(Collectors.toList());
+                .findTop5ByOrderByTimestampDesc()
+                .stream()
+                .map(log -> RecentActivityDto.builder()
+                        .title(log.getMessage())
+                        .performedBy(log.getPerformedBy())
+                        .time(timeAgo(log.getTimestamp()))
+                        .actionType(log.getActionType())
+                        .build())
+                .collect(Collectors.toList());
 
         return DashboardStatsResponse.builder()
-            .totalEvents(totalEvents)
-            .upcomingEvents(upcomingEvents)
-            .examsScheduled(examsScheduled)
-            .totalHolidays(totalHolidays)
-            .totalDepartments(totalDepartments)
-            .totalWorkingDays(totalWorkingDays)
-            .eventTypeDistribution(eventTypeDistribution)
-            .upcomingEventsList(upcomingEventsList)
-            .recentActivities(recentActivities)
-            .build();
+                .totalEvents(totalEvents)
+                .upcomingEvents(upcomingEvents)
+                .examsScheduled(examsScheduled)
+                .totalHolidays(totalHolidays)
+                .totalDepartments(totalDepartments)
+                .totalWorkingDays(totalWorkingDays)
+                .totalTeachingDays(totalTeachingDays)
+                .eventTypeDistribution(eventTypeDistribution)
+                .upcomingEventsList(upcomingEventsList)
+                .recentActivities(recentActivities)
+                .build();
     }
 
     // ── Private Helpers ───────────────────────────────────
 
     private UpcomingEventDto toUpcomingDto(CalendarEvent e) {
         return UpcomingEventDto.builder()
-            .id(e.getId())
-            .title(e.getTitle())
-            .eventType(e.getEventType().name())
-            .eventColor(EVENT_COLORS.getOrDefault(e.getEventType().name(), "#6b7280"))
-            .departmentName(e.getDepartment() != null
-                ? e.getDepartment().getName() : "All Departments")
-            .startDate(e.getStartDate().format(DISPLAY_FORMAT))
-            .endDate(e.getEndDate().format(DISPLAY_FORMAT))
-            .status(e.getStatus().name())
-            .build();
+                .id(e.getId())
+                .title(e.getTitle())
+                .eventType(e.getEventType().name())
+                .eventColor(EVENT_COLORS.getOrDefault(e.getEventType().name(), "#6b7280"))
+                .departmentName(e.getDepartment() != null
+                        ? e.getDepartment().getName()
+                        : "All Departments")
+                .startDate(e.getStartDate().format(DISPLAY_FORMAT))
+                .endDate(e.getEndDate().format(DISPLAY_FORMAT))
+                .status(e.getStatus().name())
+                .build();
     }
 
     private long calculateWorkingDays(List<CalendarEvent> events, LocalDate today) {
-        // Active calendar ke liye working days calculate karo
-        // Total days - Sundays - Holiday events
-       return academicCalendarRepository
-        .findFirstByStartDateLessThanEqualAndEndDateGreaterThanEqualOrderByStartDateDesc(today, today)
-        .map(cal -> {
-            LocalDate start = cal.getStartDate();
-            LocalDate end = cal.getEndDate();
 
-            // Total days in range
-            long totalDays = ChronoUnit.DAYS.between(start, end) + 1;
+        List<AcademicCalendar> activeCalendars = academicCalendarRepository
+                .findByStartDateLessThanEqualAndEndDateGreaterThanEqual(today, today);
 
-            // Sundays in range
-            long sundays = start.datesUntil(end.plusDays(1))
-                .filter(d -> d.getDayOfWeek().getValue() == 7)
+        if (activeCalendars.isEmpty()) {
+            return 0L;
+        }
+
+        AcademicCalendar cal = activeCalendars.get(0);
+
+        LocalDate start = cal.getStartDate();
+        LocalDate end = cal.getEndDate();
+
+        long workingDays = start.datesUntil(end.plusDays(1))
+                .filter(date -> date.getDayOfWeek() != DayOfWeek.SUNDAY)
+                .filter(date -> events.stream()
+                        .filter(event -> event.getEventType() == EventType.HOLIDAY)
+                        .noneMatch(event -> !date.isBefore(event.getStartDate()) &&
+                                !date.isAfter(event.getEndDate())))
                 .count();
 
-            // Holiday events in range
-            long holidays = events.stream()
-                .filter(e -> e.getEventType() == EventType.HOLIDAY)
-                .filter(e -> !e.getStartDate().isBefore(start)
-                          && !e.getEndDate().isAfter(end))
-                .count();
+        // Debug Logs
+        System.out.println("\n===== Working Days Calculation =====");
+        System.out.println("Start Date: " + start);
+        System.out.println("End Date: " + end);
+        System.out.println("Working Days: " + workingDays);
+        System.out.println("Total Holiday Events: " +
+                events.stream()
+                        .filter(e -> e.getEventType() == EventType.HOLIDAY)
+                        .count());
+        System.out.println("====================================\n");
 
-            return totalDays - sundays - holidays;
-        })
-        .orElse(0L); // No active calendar → 0
+        return workingDays;
+    }
+
+    //calculates teaching days by excluding both holidays and exams
+    private long calculateTeachingDays(List<CalendarEvent> events, LocalDate today) {
+
+    List<AcademicCalendar> activeCalendars =
+            academicCalendarRepository
+                    .findByStartDateLessThanEqualAndEndDateGreaterThanEqual(today, today);
+
+    if (activeCalendars.isEmpty()) {
+        return 0L;
+    }
+
+    AcademicCalendar cal = activeCalendars.get(0);
+
+    LocalDate start = cal.getStartDate();
+    LocalDate end = cal.getEndDate();
+
+    return start.datesUntil(end.plusDays(1))
+            .filter(date -> date.getDayOfWeek() != DayOfWeek.SUNDAY)
+            .filter(date -> events.stream()
+                    .filter(event ->
+                            event.getEventType() == EventType.HOLIDAY ||
+                            event.getEventType() == EventType.EXAM)
+                    .noneMatch(event ->
+                            !date.isBefore(event.getStartDate()) &&
+                            !date.isAfter(event.getEndDate())))
+            .count();
 }
-    
 
     private String timeAgo(LocalDateTime dateTime) {
         long minutes = ChronoUnit.MINUTES.between(dateTime, LocalDateTime.now());
-        if (minutes < 60) return minutes + " minutes ago";
+        if (minutes < 60)
+            return minutes + " minutes ago";
         long hours = minutes / 60;
-        if (hours < 24) return hours + " hours ago";
+        if (hours < 24)
+            return hours + " hours ago";
         long days = hours / 24;
-        if (days == 1) return "Yesterday";
+        if (days == 1)
+            return "Yesterday";
         return days + " days ago";
     }
 }
