@@ -16,6 +16,7 @@ public class DashboardStatsResponse {
     private long totalHolidays;
     private long totalDepartments;
     private long totalWorkingDays;
+    private long totalTeachingDays;
 
     // ── Donut Chart ──────────────────────────────────────
     private Map<String, Long> eventTypeDistribution;

@@ -25,7 +25,7 @@ public class AcademicCalendarService {
     // ─── CREATE ───────────────────────────────────────────────
     public  AcademicCalendarResponse create( AcademicCalendarRequest request) {
         validateDates(request.getStartDate(), request.getEndDate());
-        checkOverlap(request.getStartDate(), request.getEndDate(), null);
+        // checkOverlap(request.getStartDate(), request.getEndDate(), null);
 
        AcademicCalendar calendar = AcademicCalendar.builder()
         .title(request.getTitle())
@@ -62,13 +62,13 @@ public class AcademicCalendarService {
 
     // ─── GET ACTIVE ───────────────────────────────────────────
     // Active = startDate <= today <= endDate
-    public AcademicCalendarResponse getActive() {
+    public List<AcademicCalendarResponse> getActive() {
         LocalDate today = LocalDate.now();
         return repository
-                .findFirstByStartDateLessThanEqualAndEndDateGreaterThanEqualOrderByStartDateDesc(today, today)
+                .findByStartDateLessThanEqualAndEndDateGreaterThanEqual(today, today)
+                .stream()
                 .map(this::toResponse)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "No active academic calendar found for today: " + today));
+                .collect(Collectors.toList());
     }
 
     // ─── UPDATE ───────────────────────────────────────────────
@@ -76,7 +76,7 @@ public class AcademicCalendarService {
         AcademicCalendar existing = findOrThrow(id);
 
         validateDates(request.getStartDate(), request.getEndDate());
-        checkOverlap(request.getStartDate(), request.getEndDate(), id);
+        // checkOverlap(request.getStartDate(), request.getEndDate(), id);
 
         existing.setTitle(request.getTitle());
         existing.setAcademicYear(request.getAcademicYear());
@@ -108,19 +108,19 @@ public class AcademicCalendarService {
         }
     }
 
-    private void checkOverlap(LocalDate startDate, LocalDate endDate, Long excludeId) {
-        List<AcademicCalendar> overlapping = repository
-                .findOverlapping(startDate, endDate, excludeId);
+    // private void checkOverlap(LocalDate startDate, LocalDate endDate, Long excludeId) {
+    //     List<AcademicCalendar> overlapping = repository
+    //             .findOverlapping(startDate, endDate, excludeId);
 
-        if (!overlapping.isEmpty()) {
-            AcademicCalendar conflict = overlapping.get(0);
-            throw new IllegalArgumentException(
-                    "Date range overlaps with existing calendar: '"
-                    + conflict.getTitle() + "' ("
-                    + conflict.getStartDate() + " → "
-                    + conflict.getEndDate() + ")");
-        }
-    }
+    //     if (!overlapping.isEmpty()) {
+    //         AcademicCalendar conflict = overlapping.get(0);
+    //         throw new IllegalArgumentException(
+    //                 "Date range overlaps with existing calendar: '"
+    //                 + conflict.getTitle() + "' ("
+    //                 + conflict.getStartDate() + " → "
+    //                 + conflict.getEndDate() + ")");
+    //     }
+    // }
 
    private AcademicCalendarResponse toResponse(AcademicCalendar cal) {
     return AcademicCalendarResponse.builder()

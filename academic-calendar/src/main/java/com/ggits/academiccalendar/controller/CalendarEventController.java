@@ -44,6 +44,17 @@ public class CalendarEventController {
         return ResponseEntity.ok(service.getById(id));
     }
 
+    // GET /api/calendar-events/filter?calendarId={id}&departmentId={id}
+    // GET /api/calendar-events/filter?calendarId={id} (departmentId null = global
+    // calendar)
+    @GetMapping("/filter")
+    public ResponseEntity<List<CalendarEventResponse>> getFiltered(
+            @RequestParam Long calendarId,
+            @RequestParam(required = false) Long departmentId) {
+        return ResponseEntity.ok(
+                service.getFilteredEvents(calendarId, departmentId));
+    }
+
     // PUT /api/calendar-events/{id}
     @PutMapping("/{id}")
     public ResponseEntity<CalendarEventResponse> update(

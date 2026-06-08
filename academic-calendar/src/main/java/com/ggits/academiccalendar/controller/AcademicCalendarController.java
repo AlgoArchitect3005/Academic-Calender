@@ -41,7 +41,7 @@ public class AcademicCalendarController {
     // GET /api/academic-calendars/active
     @GetMapping("/active")
     // @PreAuthorize("hasAnyRole('ADMIN', 'STUDENT')")
-    public ResponseEntity<AcademicCalendarResponse> getActive() {
+    public ResponseEntity < List <AcademicCalendarResponse>> getActive() {
         return ResponseEntity.ok(service.getActive());
     }
 

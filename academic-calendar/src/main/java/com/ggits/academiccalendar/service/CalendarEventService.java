@@ -24,14 +24,13 @@ public class CalendarEventService {
 
     // Color mapping
     private static final Map<String, String> EVENT_COLORS = Map.of(
-        "EXAM",     "#ef4444",
-        "WORKSHOP", "#3b82f6",
-        "DEADLINE", "#f59e0b",
-        "EVENT",    "#8b5cf6",
-        "HOLIDAY",  "#10b981",
-        "SEMINAR",  "#06b6d4",
-        "OTHER",    "#6b7280"
-    );
+            "EXAM", "#ef4444",
+            "WORKSHOP", "#3b82f6",
+            "DEADLINE", "#f59e0b",
+            "EVENT", "#8b5cf6",
+            "HOLIDAY", "#10b981",
+            "SEMINAR", "#06b6d4",
+            "OTHER", "#6b7280");
 
     // ─── CREATE ───────────────────────────────────────────────
     public CalendarEventResponse create(CalendarEventRequest request) {
@@ -60,6 +59,16 @@ public class CalendarEventService {
         return toResponse(findOrThrow(id));
     }
 
+    // ─── GET FILTERED EVENTS ─────────────────────────────────
+    public List<CalendarEventResponse> getFilteredEvents(
+            Long calendarId, Long departmentId) {
+        return eventRepository
+                .findByCalendarIdAndDepartmentFilter(calendarId, departmentId)
+                .stream()
+                .map(this::toResponse)
+                .collect(Collectors.toList());
+    }
+
     // ─── UPDATE ───────────────────────────────────────────────
     public CalendarEventResponse update(Long id, CalendarEventRequest request) {
         CalendarEvent existing = findOrThrow(id);
@@ -76,10 +85,9 @@ public class CalendarEventService {
 
     private CalendarEvent buildEvent(CalendarEvent event, CalendarEventRequest req) {
         event.setCalendar(
-            calendarRepository.findById(req.getCalendarId())
-                .orElseThrow(() -> new ResourceNotFoundException(
-                    "Academic Calendar not found: " + req.getCalendarId()))
-        );
+                calendarRepository.findById(req.getCalendarId())
+                        .orElseThrow(() -> new ResourceNotFoundException(
+                                "Academic Calendar not found: " + req.getCalendarId())));
         event.setTitle(req.getTitle());
         event.setDescription(req.getDescription());
         event.setEventType(req.getEventType());
@@ -91,12 +99,11 @@ public class CalendarEventService {
         event.setLocation(req.getLocation());
         event.setOrganizer(req.getOrganizer());
         event.setDepartment(
-            req.getDepartmentId() != null
-                ? departmentRepository.findById(req.getDepartmentId())
-                    .orElseThrow(() -> new ResourceNotFoundException(
-                        "Department not found: " + req.getDepartmentId()))
-                : null
-        );
+                req.getDepartmentId() != null
+                        ? departmentRepository.findById(req.getDepartmentId())
+                                .orElseThrow(() -> new ResourceNotFoundException(
+                                        "Department not found: " + req.getDepartmentId()))
+                        : null);
         event.setSemesters(req.getSemesters());
         event.setVisibility(req.getVisibility());
         event.setStatus(req.getStatus());
@@ -111,7 +118,7 @@ public class CalendarEventService {
     private CalendarEvent findOrThrow(Long id) {
         return eventRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(
-                    "Calendar Event not found with id: " + id));
+                        "Calendar Event not found with id: " + id));
     }
 
     private CalendarEventResponse toResponse(CalendarEvent e) {
@@ -123,7 +130,7 @@ public class CalendarEventService {
                 .description(e.getDescription())
                 .eventType(e.getEventType())
                 .eventColor(EVENT_COLORS.getOrDefault(
-                    e.getEventType().name(), "#6b7280"))
+                        e.getEventType().name(), "#6b7280"))
                 .startDate(e.getStartDate())
                 .endDate(e.getEndDate())
                 .startTime(e.getStartTime())
