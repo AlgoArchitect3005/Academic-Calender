@@ -1,6 +1,9 @@
 package com.ggits.academiccalendar.repository;
 import com.ggits.academiccalendar.enums.Semester;
 import com.ggits.academiccalendar.model.CalendarEvent;
+
+import jakarta.transaction.Transactional;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -10,6 +13,8 @@ public interface CalendarEventRepository  extends JpaRepository<CalendarEvent, L
 
     List<CalendarEvent> findAllByOrderByStartDateAsc();
     List<CalendarEvent> findByCalendarIdOrderByStartDateAsc(Long calendarId);
+    @Transactional
+    void deleteByCalendarId(Long calendarId);
 
   @Query("""
     SELECT DISTINCT e FROM CalendarEvent e
