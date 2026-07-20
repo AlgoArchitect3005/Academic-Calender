@@ -6,6 +6,10 @@ import com.ggits.academiccalendar.exception.ResourceNotFoundException;
 import com.ggits.academiccalendar.model.AcademicCalendar;
 import com.ggits.academiccalendar.repository.AcademicCalendarRepository;
 import com.ggits.academiccalendar.repository.DepartmentRepository;
+
+import jakarta.transaction.Transactional;
+
+import com.ggits.academiccalendar.repository.CalendarEventRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
@@ -21,6 +25,7 @@ public class AcademicCalendarService {
 
     private final AcademicCalendarRepository repository;
     private final DepartmentRepository departmentRepository;
+    private final CalendarEventRepository calendarEventRepository;
 
     // ─── CREATE ───────────────────────────────────────────────
     public  AcademicCalendarResponse create( AcademicCalendarRequest request) {
@@ -83,13 +88,24 @@ public class AcademicCalendarService {
         existing.setSemesters(request.getSemesters());
         existing.setStartDate(request.getStartDate());
         existing.setEndDate(request.getEndDate());
+        existing.setCourse(request.getCourse());
+        existing.setSession(request.getSession());
+        existing.setDepartment(
+            request.getDepartmentId() != null
+                ? departmentRepository.findById(request.getDepartmentId())
+                    .orElseThrow(() -> new ResourceNotFoundException(
+                        "Department not found: " + request.getDepartmentId()))
+                : null
+        );
 
         return toResponse(Objects.requireNonNull(repository.save(existing)));
     }
 
     // ─── DELETE ───────────────────────────────────────────────
+    @Transactional
     public void delete( @NonNull Long id) {
         AcademicCalendar existing = findOrThrow(id);
+            calendarEventRepository.deleteByCalendarId(id);
         repository.delete(Objects.requireNonNull(existing));
     }
 
