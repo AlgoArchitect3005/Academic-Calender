@@ -102,9 +102,14 @@ In a second terminal, from the repository root, configure the API URL and start 
 
 ```powershell
 cd frontend
-"VITE_API_BASE_URL=http://localhost:8080" | Set-Content .env
 npm install
 npm run dev
+```
+
+Before starting Vite, create `frontend/.env` with:
+
+```dotenv
+VITE_API_BASE_URL=http://localhost:8080
 ```
 
 Open the Vite URL shown in the terminal (usually `http://localhost:5173`). Start the backend first and keep it running while using the frontend.
