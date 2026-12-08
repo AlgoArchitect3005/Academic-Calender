@@ -2,7 +2,9 @@ package com.ggits.academiccalendar.service;
 
 import com.ggits.academiccalendar.dto.request.CalendarEventRequest;
 import com.ggits.academiccalendar.dto.response.CalendarEventResponse;
+import com.ggits.academiccalendar.enums.Semester;
 import com.ggits.academiccalendar.exception.ResourceNotFoundException;
+import com.ggits.academiccalendar.model.AcademicCalendar;
 import com.ggits.academiccalendar.model.CalendarEvent;
 import com.ggits.academiccalendar.repository.AcademicCalendarRepository;
 import com.ggits.academiccalendar.repository.CalendarEventRepository;
@@ -61,13 +63,23 @@ public class CalendarEventService {
 
     // ─── GET FILTERED EVENTS ─────────────────────────────────
     public List<CalendarEventResponse> getFilteredEvents(
-            Long calendarId, Long departmentId) {
-        return eventRepository
-                .findByCalendarIdAndDepartmentFilter(calendarId, departmentId)
-                .stream()
-                .map(this::toResponse)
-                .collect(Collectors.toList());
-    }
+        Long calendarId, Long departmentId) {
+
+    // Calendar ki semesters fetch karo
+    AcademicCalendar calendar = calendarRepository
+        .findById(calendarId)
+        .orElseThrow(() -> new ResourceNotFoundException(
+            "Calendar not found: " + calendarId));
+
+    List<Semester> calendarSemesters = calendar.getSemesters();
+
+    return eventRepository
+        .findByCalendarIdAndDepartmentFilter(
+            calendarId, departmentId, calendarSemesters)
+        .stream()
+        .map(this::toResponse)
+        .collect(Collectors.toList());
+}
 
     // ─── UPDATE ───────────────────────────────────────────────
     public CalendarEventResponse update(Long id, CalendarEventRequest request) {
