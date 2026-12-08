@@ -83,6 +83,15 @@ public class AcademicCalendarService {
         existing.setSemesters(request.getSemesters());
         existing.setStartDate(request.getStartDate());
         existing.setEndDate(request.getEndDate());
+        existing.setCourse(request.getCourse());
+        existing.setSession(request.getSession());
+        existing.setDepartment(
+            request.getDepartmentId() != null
+                ? departmentRepository.findById(request.getDepartmentId())
+                    .orElseThrow(() -> new ResourceNotFoundException(
+                        "Department not found: " + request.getDepartmentId()))
+                : null
+        );
 
         return toResponse(Objects.requireNonNull(repository.save(existing)));
     }
