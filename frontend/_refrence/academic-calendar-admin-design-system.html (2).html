@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>
+    Academic Calendar Admin Panel — Master Frontend System
+  </title>
+
+  <!-- =========================================================
+       FONTS
+  ========================================================= -->
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+
+    /* =========================================================
+       RESET
+    ========================================================= */
+
+    *,
+    *::before,
+    *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    /* =========================================================
+       ROOT TOKENS
+    ========================================================= */
+
+    :root {
+
+      /* COLORS */
+
+      --primary: #5B5BFF;
+      --primary-light: #7C4DFF;
+      --primary-dark: #4338CA;
+
+      --success: #10B981;
+      --danger: #EF4444;
+      --warning: #F59E0B;
+      --info: #0EA5E9;
+
+      --text: #1E1E2E;
+      --text-muted: #6B7280;
+      --text-light: #9CA3AF;
+
+      --background:
+        linear-gradient(
+          135deg,
+          #EEF2FF 0%,
+          #F5F3FF 45%,
+          #FDF2F8 100%
+        );
+
+      --glass: rgba(255,255,255,0.58);
+      --glass-border: rgba(255,255,255,0.72);
+
+      --shadow:
+        0 10px 40px rgba(100,100,180,0.12);
+
+      /* EVENT COLORS */
+
+      --exam: #EF4444;
+      --holiday: #10B981;
+      --deadline: #F59E0B;
+      --workshop: #3B82F6;
+      --seminar: #06B6D4;
+      --event: #8B5CF6;
+
+      /* LAYOUT */
+
+      --sidebar-width: 270px;
+      --navbar-height: 72px;
+
+      /* RADIUS */
+
+      --radius-xl: 28px;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+
+      /* FONT */
+
+      --font-main:
+        'Plus Jakarta Sans',
+        sans-serif;
+
+      --font-code:
+        'Fira Code',
+        monospace;
+    }
+
+    body {
+      font-family: var(--font-main);
+      background: var(--background);
+      background-attachment: fixed;
+      color: var(--text);
+      padding: 40px;
+      min-height: 100vh;
+    }
+
+    /* =========================================================
+       PAGE
+    ========================================================= */
+
+    .page {
+      max-width: 1500px;
+      margin: auto;
+    }
+
+    /* =========================================================
+       COVER
+    ========================================================= */
+
+    .cover {
+
+      padding: 70px;
+      border-radius: 36px;
+
+      background:
+        linear-gradient(
+          135deg,
+          rgba(91,91,255,0.9),
+          rgba(124,77,255,0.85)
+        );
+
+      color: white;
+
+      margin-bottom: 70px;
+    }
+
+    .cover h1 {
+      font-size: 48px;
+      margin-bottom: 14px;
+    }
+
+    .cover p {
+      max-width: 800px;
+      line-height: 1.8;
+      opacity: .9;
+    }
+
+    /* =========================================================
+       SECTION
+    ========================================================= */
+
+    .section {
+      margin-bottom: 80px;
+    }
+
+    .section-tag {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+
+    .section h2 {
+      font-size: 34px;
+      margin-bottom: 28px;
+    }
+
+    /* =========================================================
+       GLASS CARD
+    ========================================================= */
+
+    .glass {
+
+      background: var(--glass);
+
+      border:
+        1px solid
+        var(--glass-border);
+
+      border-radius: var(--radius-lg);
+
+      backdrop-filter: blur(20px);
+
+      box-shadow: var(--shadow);
+
+      padding: 30px;
+    }
+
+    /* =========================================================
+       GRID SYSTEM
+    ========================================================= */
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns:
+        repeat(auto-fit,minmax(320px,1fr));
+      gap: 24px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns:
+        repeat(auto-fit,minmax(240px,1fr));
+      gap: 24px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns:
+        repeat(auto-fit,minmax(180px,1fr));
+      gap: 20px;
+    }
+
+    /* =========================================================
+       BLUEPRINT
+    ========================================================= */
+
+    .blueprint {
+
+      background:
+        rgba(91,91,255,0.05);
+
+      border:
+        1px solid rgba(91,91,255,0.08);
+
+      border-radius: 20px;
+
+      padding: 22px;
+    }
+
+    .blueprint h4 {
+      margin-bottom: 14px;
+    }
+
+    .blueprint ul {
+      padding-left: 20px;
+      line-height: 1.9;
+      color: var(--text-muted);
+    }
+
+    /* =========================================================
+       PHASE CARD
+    ========================================================= */
+
+    .phase {
+
+      background: white;
+
+      border:
+        1px solid rgba(91,91,255,0.08);
+
+      border-radius: 20px;
+
+      padding: 22px;
+    }
+
+    .phase h4 {
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+
+    .phase p {
+      color: var(--text-muted);
+      line-height: 1.8;
+    }
+
+    /* =========================================================
+       CODE BLOCK
+    ========================================================= */
+
+    pre {
+
+      overflow-x: auto;
+
+      background:
+        rgba(17,24,39,0.96);
+
+      color: #E5E7EB;
+
+      padding: 24px;
+
+      border-radius: 18px;
+
+      font-size: 13px;
+
+      line-height: 1.8;
+
+      font-family: var(--font-code);
+    }
+
+  </style>
+
+</head>
+
+<body>
+
+  <div class="page">
+
+    <!-- =========================================================
+         COVER
+    ========================================================= -->
+
+    <div class="cover">
+
+      <h1>
+        Academic Calendar Admin Panel
+      </h1>
+
+      <p>
+
+        Master frontend system reference file for the
+        Academic Calendar Admin Dashboard.
+
+        This document contains:
+        UI architecture,
+        design tokens,
+        layouts,
+        reusable components,
+        development phases,
+        backend structure,
+        implementation rules,
+        responsive system,
+        AI prompting workflow
+        and frontend engineering standards.
+
+      </p>
+
+    </div>
+
+    <!-- =========================================================
+         SECTION 01 — TECH STACK
+    ========================================================= -->
+
+    <div class="section">
+
+      <div class="section-tag">
+        Section 01
+      </div>
+
+      <h2>
+        Tech Stack
+      </h2>
+
+      <div class="glass">
+
+<pre>
+
+Frontend:
+- React.js
+- Tailwind CSS
+- React Router DOM
+- Framer Motion
+- React Hook Form
+- Zod
+- FullCalendar
+- Recharts
+- Lucide React Icons
+
+Backend:
+- PHP
+- MySQL
+
+DO NOT USE:
+- Bootstrap
+- Material UI
+- Redux
+
+</pre>
+
+      </div>
+
+    </div>
+
+    <!-- =========================================================
+         SECTION 02 — DESIGN SYSTEM
+    ========================================================= -->
+
+    <div class="section">
+
+      <div class="section-tag">
+        Section 02
+      </div>
+
+      <h2>
+        Design Language
+      </h2>
+
+      <div class="grid-3">
+
+        <div class="phase">
+
+          <h4>
+            UI Style
+          </h4>
+
+          <p>
+            Modern glassmorphism,
+            soft gradients,
+            premium dashboard UI,
+            spacious layouts,
+            rounded cards.
+          </p>
+
+        </div>
+
+        <div class="phase">
+
+          <h4>
+            Typography
+          </h4>
+
+          <p>
+            Plus Jakarta Sans,
+            clean headings,
+            soft muted secondary text,
+            readable spacing.
+          </p>
+
+        </div>
+
+        <div class="phase">
+
+          <h4>
+            Motion
+          </h4>
+
+          <p>
+            Minimal animations only.
+            Use hover lift,
+            fade transitions
+            and subtle scaling.
+          </p>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- =========================================================
+         SECTION 03 — PAGE REFERENCES
+    ========================================================= -->
+
+    <div class="section">
+
+      <div class="section-tag">
+        Section 03
+      </div>
+
+      <h2>
+        Final UI References
+      </h2>
+
+      <div class="grid-2">
+
+        <div class="blueprint">
+
+          <h4>
+            Dashboard Reference
+          </h4>
+
+          <ul>
+
+            <li>Statistics cards</li>
+
+            <li>Upcoming events table</li>
+
+            <li>Donut chart</li>
+
+            <li>Recent activities</li>
+
+            <li>Quick actions</li>
+
+          </ul>
+
+        </div>
+
+        <div class="blueprint">
+
+          <h4>
+            Calendar View Reference
+          </h4>
+
+          <ul>
+
+            <li>Month calendar</li>
+
+            <li>Toolbar system</li>
+
+            <li>Filters</li>
+
+            <li>Legends</li>
+
+            <li>Event blocks</li>
+
+          </ul>
+
+        </div>
+
+        <div class="blueprint">
+
+          <h4>
+            All Events Reference
+          </h4>
+
+          <ul>
+
+            <li>Search</li>
+
+            <li>Filters</li>
+
+            <li>Event table</li>
+
+            <li>Status badges</li>
+
+            <li>Pagination</li>
+
+          </ul>
+
+        </div>
+
+        <div class="blueprint">
+
+          <h4>
+            Create Event Reference
+          </h4>
+
+          <ul>
+
+            <li>2-column layout</li>
+
+            <li>Sticky preview</li>
+
+            <li>Color guide</li>
+
+            <li>Settings panel</li>
+
+            <li>Glass form cards</li>
+
+          </ul>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- =========================================================
+         SECTION 04 — COMPONENT SYSTEM
+    ========================================================= -->
+
+    <div class="section">
+
+      <div class="section-tag">
+        Section 04
+      </div>
+
+      <h2>
+        Reusable Components
+      </h2>
+
+      <div class="grid-3">
+
+        <div class="phase">
+
+          <h4>
+            Layout Components
+          </h4>
+
+          <p>
+            Sidebar,
+            Navbar,
+            PageContainer,
+            PageHeader
+          </p>
+
+        </div>
+
+        <div class="phase">
+
+          <h4>
+            Dashboard Components
+          </h4>
+
+          <p>
+            StatCard,
+            ChartCard,
+            QuickActionCard,
+            EventTable
+          </p>
+
+        </div>
+
+        <div class="phase">
+
+          <h4>
+            Calendar Components
+          </h4>
+
+          <p>
+            CalendarToolbar,
+            EventBlock,
+            EventLegend,
+            FilterBar
+          </p>
+
+        </div>
+
+        <div class="phase">
+
+          <h4>
+            Form Components
+          </h4>
+
+          <p>
+            Input,
+            Select,
+            Textarea,
+            Toggle,
+            DatePicker
+          </p>
+
+        </div>
+
+        <div class="phase">
+
+          <h4>
+            Utility Components
+          </h4>
+
+          <p>
+            Modal,
+            Toast,
+            Loader,
+            Pagination,
+            Badge
+          </p>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- =========================================================
+         SECTION 05 — PHASES
+    ========================================================= -->
+
+    <div class="section">
+
+      <div class="section-tag">
+        Section 05
+      </div>
+
+      <h2>
+        Development Phases
+      </h2>
+
+      <div class="grid-3">
+
+        <div class="phase">
+
+          <h4>
+            Phase 1
+          </h4>
+
+          <p>
+            Setup React,
+            Tailwind,
+            routing,
+            sidebar,
+            navbar,
+            theme tokens.
+          </p>
+
+        </div>
+
+        <div class="phase">
+
+          <h4>
+            Phase 2
+          </h4>
+
+          <p>
+            Build dashboard,
+            stat cards,
+            charts,
+            activities,
+            quick actions.
+          </p>
+
+        </div>
+
+        <div class="phase">
+
+          <h4>
+            Phase 3
+          </h4>
+
+          <p>
+            Build calendar overview
+            using FullCalendar
+            integration.
+          </p>
+
+        </div>
+
+        <div class="phase">
+
+          <h4>
+            Phase 4
+          </h4>
+
+          <p>
+            Build all events table,
+            filters,
+            search,
+            pagination,
+            actions.
+          </p>
+
+        </div>
+
+        <div class="phase">
+
+          <h4>
+            Phase 5
+          </h4>
+
+          <p>
+            Build create event page,
+            preview system,
+            settings,
+            validation.
+          </p>
+
+        </div>
+
+        <div class="phase">
+
+          <h4>
+            Phase 6
+          </h4>
+
+          <p>
+            Build edit event workflow,
+            update system,
+            archive actions.
+          </p>
+
+        </div>
+
+        <div class="phase">
+
+          <h4>
+            Phase 7
+          </h4>
+
+          <p>
+            Add reusable modals,
+            loaders,
+            notifications,
+            empty states.
+          </p>
+
+        </div>
+
+        <div class="phase">
+
+          <h4>
+            Phase 8
+          </h4>
+
+          <p>
+            Responsive optimization,
+            collapsible sidebar,
+            mobile layouts.
+          </p>
+
+        </div>
+
+        <div class="phase">
+
+          <h4>
+            Phase 9
+          </h4>
+
+          <p>
+            Backend integration,
+            PHP APIs,
+            authentication,
+            CRUD operations.
+          </p>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- =========================================================
+         SECTION 06 — BACKEND ARCHITECTURE
+    ========================================================= -->
+
+    <div class="section">
+
+      <div class="section-tag">
+        Section 06
+      </div>
+
+      <h2>
+        Backend API Architecture
+      </h2>
+
+      <div class="glass">
+
+<pre>
+
+Authentication:
+POST /api/login
+POST /api/logout
+GET  /api/profile
+
+Events:
+GET    /api/events
+POST   /api/events
+PUT    /api/events/:id
+DELETE /api/events/:id
+
+Calendar:
+GET /api/calendar
+GET /api/upcoming-events
+
+Notifications:
+GET  /api/notifications
+POST /api/send-notification
+
+</pre>
+
+      </div>
+
+    </div>
+
+    <!-- =========================================================
+         SECTION 07 — DATABASE
+    ========================================================= -->
+
+    <div class="section">
+
+      <div class="section-tag">
+        Section 07
+      </div>
+
+      <h2>
+        Database Structure
+      </h2>
+
+      <div class="glass">
+
+<pre>
+
+academic_events
+-----------------------------------
+id
+title
+description
+event_type
+department
+semester
+start_date
+end_date
+start_time
+end_time
+location
+visibility
+status
+color
+created_by
+created_at
+updated_at
+
+</pre>
+
+      </div>
+
+    </div>
+
+    <!-- =========================================================
+         SECTION 08 — RESPONSIVE RULES
+    ========================================================= -->
+
+    <div class="section">
+
+      <div class="section-tag">
+        Section 08
+      </div>
+
+      <h2>
+        Responsive Rules
+      </h2>
+
+      <div class="grid-3">
+
+        <div class="phase">
+
+          <h4>
+            Desktop
+          </h4>
+
+          <p>
+            Fixed sidebar,
+            multi-column layouts,
+            large spacing.
+          </p>
+
+        </div>
+
+        <div class="phase">
+
+          <h4>
+            Tablet
+          </h4>
+
+          <p>
+            Collapsible sidebar,
+            compressed layouts,
+            responsive cards.
+          </p>
+
+        </div>
+
+        <div class="phase">
+
+          <h4>
+            Mobile
+          </h4>
+
+          <p>
+            Drawer sidebar,
+            stacked grids,
+            horizontal table scroll.
+          </p>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- =========================================================
+         SECTION 09 — AI RULES
+    ========================================================= -->
+
+    <div class="section">
+
+      <div class="section-tag">
+        Section 09
+      </div>
+
+      <h2>
+        AI Implementation Rules
+      </h2>
+
+      <div class="glass">
+
+<pre>
+
+MANDATORY:
+
+- use reusable components
+- modular architecture
+- responsive-first layouts
+- no duplicated JSX
+- no huge files
+- use Tailwind consistency
+- maintain exact design language
+- follow reference images strictly
+- avoid random redesigns
+
+</pre>
+
+      </div>
+
+    </div>
+
+    <!-- =========================================================
+         SECTION 10 — AI PROMPT WORKFLOW
+    ========================================================= -->
+
+    <div class="section">
+
+      <div class="section-tag">
+        Section 10
+      </div>
+
+      <h2>
+        AI Prompt Workflow
+      </h2>
+
+      <div class="glass">
+
+<pre>
+
+STEP 1:
+Upload:
+- this master file
+- final UI images
+
+STEP 2:
+Give one phase only.
+
+Example:
+
+"Using the attached master frontend
+system file and dashboard UI image,
+build Phase 2 dashboard page.
+
+Requirements:
+- React + Tailwind
+- reusable components
+- responsive
+- modular architecture
+- exact same visual language"
+
+STEP 3:
+Complete project phase-by-phase.
+
+NEVER:
+Generate whole frontend at once.
+
+</pre>
+
+      </div>
+
+    </div>
+
+    <!-- =========================================================
+     SECTION 11 — RESPONSIVE ENGINEERING RULES
+========================================================= -->
+
+<div class="section">
+
+  <div class="section-tag">
+    Section 11
+  </div>
+
+  <h2>
+    Responsive Engineering Rules
+  </h2>
+
+  <div class="glass">
+
+<pre>
+
+RESPONSIVENESS IS MANDATORY.
+
+The entire admin panel must work properly on:
+
+- Desktop
+- Laptop
+- Tablet
+- Mobile
+- Fold devices
+
+=========================================================
+BREAKPOINT SYSTEM
+=========================================================
+
+Mobile:
+0px → 639px
+
+Tablet:
+640px → 1023px
+
+Laptop:
+1024px → 1279px
+
+Desktop:
+1280px+
+
+=========================================================
+RESPONSIVE RULES
+=========================================================
+
+Sidebar:
+- desktop = fixed sidebar
+- tablet = collapsible sidebar
+- mobile = drawer sidebar
+
+Navbar:
+- compress actions on smaller screens
+- convert action groups into dropdowns if needed
+
+Tables:
+- horizontal scroll on mobile
+- avoid overflow breaking
+
+Cards:
+- stack vertically on small screens
+- responsive grid columns
+
+Dashboard:
+- 4-column → 2-column → 1-column transition
+
+Calendar:
+- maintain readable event blocks
+- toolbar wraps properly
+- filters become dropdown stacks
+
+Forms:
+- 2-column desktop
+- single-column mobile
+
+Buttons:
+- touch friendly
+- minimum 44px height
+
+Spacing:
+- reduce padding progressively on smaller screens
+
+=========================================================
+RESPONSIVE IMPLEMENTATION RULES
+=========================================================
+
+MANDATORY:
+- mobile-first approach
+- no fixed widths
+- avoid overflow-x issues
+- use responsive Tailwind utilities
+- test all layouts at every breakpoint
+
+DO NOT:
+- hardcode pixel widths everywhere
+- use absolute positioning unnecessarily
+- create desktop-only layouts
+
+=========================================================
+TAILWIND RESPONSIVE SYSTEM
+=========================================================
+
+Use:
+sm:
+md:
+lg:
+xl:
+2xl:
+
+Example:
+
+grid-cols-1
+md:grid-cols-2
+xl:grid-cols-4
+
+=========================================================
+FINAL RESPONSIVE GOAL
+=========================================================
+
+The UI should feel:
+- clean
+- stable
+- usable
+- uncluttered
+
+on every device size.
+
+NO BROKEN LAYOUTS ALLOWED.
+
+</pre>
+
+  </div>
+
+</div>
+
+    <!-- =========================================================
+         SECTION 12 — FRONTEND ENGINEERING STANDARDS
+    ========================================================= -->
+
+    <div class="section">
+
+      <div class="section-tag">
+        Section 12
+      </div>
+
+      <h2>
+        Frontend Engineering Standards
+      </h2>
+
+      <div class="glass">
+
+  </div>
+
+</body>
+
+</html>
