@@ -37,7 +37,74 @@ public class DashboardService {
 
     private static final DateTimeFormatter DISPLAY_FORMAT = DateTimeFormatter.ofPattern("dd MMM yyyy");
 
-    public DashboardStatsResponse getStats() {
+    public DashboardStatsResponse getStats(long calendarId) {
+        LocalDate today = LocalDate.now();
+        AcademicCalendar calendar = academicCalendarRepository.findById(calendarId)
+                .orElseThrow(() -> new NoSuchElementException("Academic Calendar not found"));
+        List<CalendarEvent> allEvents = eventRepository.findByCalendarIdOrderByStartDateAsc(calendarId);
+
+        // ── Stat Cards ──────────────────────────────────
+        long totalEvents = allEvents.size();
+
+        long upcomingEvents = allEvents.stream()
+                .filter(e -> e.getStartDate().isAfter(today))
+                .count();
+
+        long examsScheduled = allEvents.stream()
+                .filter(e -> e.getEventType() == EventType.EXAM)
+                .count();
+
+        long totalHolidays = allEvents.stream()
+                .filter(e -> e.getEventType() == EventType.HOLIDAY)
+                .count();
+
+        // long totalDepartments = departmentRepository.count();
+         long departmentCount = calendar.getDepartment() != null ? 1 : 0; // If calendar is department-specific, count as 1, else 0       
+
+        long totalWorkingDays = calculateWorkingDays(allEvents,calendar, today);
+
+        long totalTeachingDays = calculateTeachingDays(allEvents,calendar, today);
+        // ── Donut Chart ──────────────────────────────────
+        Map<String, Long> eventTypeDistribution = allEvents.stream()
+                .collect(Collectors.groupingBy(
+                        e -> e.getEventType().name(),
+                        Collectors.counting()));
+
+        // ── Upcoming Events Table (next 10) ──────────────
+        List<UpcomingEventDto> upcomingEventsList = allEvents.stream()
+                .filter(e -> !e.getStartDate().isBefore(today))
+                .sorted(Comparator.comparing(CalendarEvent::getStartDate))
+                .limit(10)
+                .map(this::toUpcomingDto)
+                .collect(Collectors.toList());
+
+        // ── Recent Activities (last 5) ────────────────────
+        List<RecentActivityDto> recentActivities = activityLogRepository
+                .findTop5ByOrderByTimestampDesc()
+                .stream()
+                .map(log -> RecentActivityDto.builder()
+                        .title(log.getMessage())
+                        .performedBy(log.getPerformedBy())
+                        .time(timeAgo(log.getTimestamp()))
+                        .actionType(log.getActionType())
+                        .build())
+                .collect(Collectors.toList());
+
+        return DashboardStatsResponse.builder()
+                .totalEvents(totalEvents)
+                .upcomingEvents(upcomingEvents)
+                .examsScheduled(examsScheduled)
+                .totalHolidays(totalHolidays)
+                .totalDepartments(departmentCount) 
+                .totalWorkingDays(totalWorkingDays)
+                .totalTeachingDays(totalTeachingDays)
+                .eventTypeDistribution(eventTypeDistribution)
+                .upcomingEventsList(upcomingEventsList)
+                .recentActivities(recentActivities)
+                .build();
+    }
+
+     public DashboardStatsResponse getStats() {
         LocalDate today = LocalDate.now();
         List<CalendarEvent> allEvents = eventRepository.findAll();
 
@@ -58,9 +125,9 @@ public class DashboardService {
 
         long totalDepartments = departmentRepository.count();
 
-        long totalWorkingDays = calculateWorkingDays(allEvents, today);
+        // long totalWorkingDays = calculateWorkingDays(allEvents, today);
 
-        long totalTeachingDays = calculateTeachingDays(allEvents, today);
+        // long totalTeachingDays = calculateTeachingDays(allEvents, today);
         // ── Donut Chart ──────────────────────────────────
         Map<String, Long> eventTypeDistribution = allEvents.stream()
                 .collect(Collectors.groupingBy(
@@ -93,14 +160,13 @@ public class DashboardService {
                 .examsScheduled(examsScheduled)
                 .totalHolidays(totalHolidays)
                 .totalDepartments(totalDepartments)
-                .totalWorkingDays(totalWorkingDays)
-                .totalTeachingDays(totalTeachingDays)
+                // .totalWorkingDays(totalWorkingDays)
+                // .totalTeachingDays(totalTeachingDays)
                 .eventTypeDistribution(eventTypeDistribution)
                 .upcomingEventsList(upcomingEventsList)
                 .recentActivities(recentActivities)
                 .build();
     }
-
     // ── Private Helpers ───────────────────────────────────
 
     private UpcomingEventDto toUpcomingDto(CalendarEvent e) {
@@ -118,16 +184,18 @@ public class DashboardService {
                 .build();
     }
 
-    private long calculateWorkingDays(List<CalendarEvent> events, LocalDate today) {
+    //calculates working days by excluding holidays of specific calendar
+    private long calculateWorkingDays(List<CalendarEvent> events, AcademicCalendar calendar, LocalDate today) {
 
-        List<AcademicCalendar> activeCalendars = academicCalendarRepository
-                .findByStartDateLessThanEqualAndEndDateGreaterThanEqual(today, today);
+        AcademicCalendar cal = calendar;
+        // List<AcademicCalendar> activeCalendars = academicCalendarRepository
+        //         .findByStartDateLessThanEqualAndEndDateGreaterThanEqual(today, today);
 
-        if (activeCalendars.isEmpty()) {
+        if (cal == null) {
             return 0L;
         }
 
-        AcademicCalendar cal = activeCalendars.get(0);
+        // AcademicCalendar cal = activeCalendars.get(0);
 
         LocalDate start = cal.getStartDate();
         LocalDate end = cal.getEndDate();
@@ -140,32 +208,20 @@ public class DashboardService {
                                 !date.isAfter(event.getEndDate())))
                 .count();
 
-        // Debug Logs
-        System.out.println("\n===== Working Days Calculation =====");
-        System.out.println("Start Date: " + start);
-        System.out.println("End Date: " + end);
-        System.out.println("Working Days: " + workingDays);
-        System.out.println("Total Holiday Events: " +
-                events.stream()
-                        .filter(e -> e.getEventType() == EventType.HOLIDAY)
-                        .count());
-        System.out.println("====================================\n");
-
         return workingDays;
     }
 
     //calculates teaching days by excluding both holidays and exams
-    private long calculateTeachingDays(List<CalendarEvent> events, LocalDate today) {
+    private long calculateTeachingDays(List<CalendarEvent> events, AcademicCalendar calendar, LocalDate today) {
 
-    List<AcademicCalendar> activeCalendars =
-            academicCalendarRepository
-                    .findByStartDateLessThanEqualAndEndDateGreaterThanEqual(today, today);
+    AcademicCalendar cal = calendar;
+    // List<AcademicCalendar> activeCalendars =
+    //         academicCalendarRepository
+    //                 .findByStartDateLessThanEqualAndEndDateGreaterThanEqual(today, today);
 
-    if (activeCalendars.isEmpty()) {
+    if (cal == null) {
         return 0L;
     }
-
-    AcademicCalendar cal = activeCalendars.get(0);
 
     LocalDate start = cal.getStartDate();
     LocalDate end = cal.getEndDate();
@@ -194,4 +250,5 @@ public class DashboardService {
             return "Yesterday";
         return days + " days ago";
     }
+    
 }

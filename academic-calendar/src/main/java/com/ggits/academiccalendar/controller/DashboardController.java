@@ -13,6 +13,12 @@ public class DashboardController {
 
     private final DashboardService service;
 
+    // GET /api/dashboard/stats/{calendarId}
+    @GetMapping("/stats/{calendarId}")
+    public ResponseEntity<DashboardStatsResponse> getStats(@PathVariable Long calendarId) {
+        return ResponseEntity.ok(service.getStats(calendarId));
+    }
+
     // GET /api/dashboard/stats
     @GetMapping("/stats")
     public ResponseEntity<DashboardStatsResponse> getStats() {
